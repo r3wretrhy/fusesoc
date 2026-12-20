@@ -31,3 +31,26 @@ def test_load_lockfile_duplicates():
         _ = load_lockfile(
             pathlib.Path(__file__).parent / "lockfiles" / "duplicates.lock.yml"
         )
+
+
+def test_lockfile_update_replaces_existing_version(tmp_path):
+    from types import SimpleNamespace
+
+    from fusesoc.lockfile import LockFile, LockFileMode
+    from fusesoc.vlnv import Vlnv
+
+    lock_path = tmp_path / "fusesoc.lock.yml"
+    lf = LockFile.load(lock_path, LockFileMode.STORE)
+    assert lf.update([SimpleNamespace(name=Vlnv(":lib:pin:0.1"))]) is True
+    lf.store()
+
+    lf2 = LockFile.load(lock_path, LockFileMode.STORE)
+    assert lf2.update([SimpleNamespace(name=Vlnv(":lib:pin:0.2"))]) is True
+    lf2.store()
+
+    reloaded = load_lockfile(lock_path)
+    assert reloaded == {
+        "cores": {
+            Vlnv(":lib:pin:0.2"): {"name": Vlnv(":lib:pin:0.2")},
+        },
+    }
