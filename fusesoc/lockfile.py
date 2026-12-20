@@ -129,16 +129,22 @@ class LockFile:
             return False
         changed = False
         current = self._cores()
+        existing_by_vln = {k.vln_str(): k for k in current}
         for core in cores:
             item = {"name": core.name}
+            vln = core.name.vln_str()
             if core.name in current:
                 if item.items() <= current[core.name].items():
                     continue
                 else:
-                    self._data["cores"][core.name].update(item)
+                    current[core.name].update(item)
                     changed = True
             else:
-                self._data["cores"][core.name] = item
+                old_vlnv = existing_by_vln.get(vln)
+                if old_vlnv is not None:
+                    del current[old_vlnv]
+                current[core.name] = item
+                existing_by_vln[vln] = core.name
                 changed = True
         return changed
 
