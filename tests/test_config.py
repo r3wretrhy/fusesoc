@@ -241,3 +241,16 @@ def test_config_loaded_via_env_var(monkeypatch):
         assert conf.library_root == library_root
     finally:
         os.remove(config_path)
+
+
+def test_config_path_setter_without_config_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    conf = Config(str(tmp_path / "nonexistent.conf"), create_if_missing=False)
+    assert conf._path is None
+
+    conf.build_root = "custom_build"
+    assert conf.build_root == os.path.join(os.path.realpath(tmp_path), "custom_build")
+
+    abs_cache = str(tmp_path / "abs_cache")
+    conf.cache_root = abs_cache
+    assert conf.cache_root == abs_cache
