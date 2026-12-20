@@ -14,8 +14,9 @@ FlagDefs = frozenset[str]
 def into_flag_defs(flags: Flags) -> FlagDefs:
     ret = []
     for k, v in flags.items():
-        if v is True:
-            ret.append(k)
+        if isinstance(v, bool):
+            if v:
+                ret.append(k)
         elif isinstance(v, (str, int)):
             ret.append(k + "_" + str(v))
     return frozenset(ret)

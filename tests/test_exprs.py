@@ -71,3 +71,10 @@ def test_expr_without_conditional_is_not_parsed():
     # syntax (e.g. shell commands in script cmd lists)
     cmd = "'./tb & make run && (kill $$! >/dev/null 2>&1; true)'"
     assert Expr(cmd).expand(into_flag_defs({})) == cmd
+
+
+def test_into_flag_defs_omits_false_booleans():
+    assert into_flag_defs({"a": False, "b": True, "c": None, "n": 0, "m": "x"}) == frozenset(
+        {"b", "n_0", "m_x"}
+    )
+    check_expand("a_False ? (x)", {"a": False}, "")
